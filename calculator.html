@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>계산기</title>
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+
+    <!-- Pretendard (Korean Font) -->
+    <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { DEFAULT: '#a855f7', dark: '#9333ea' },
+                        accent: '#d946ef',
+                        surface: '#0d0d1a',
+                        card: '#1a1a2e',
+                    },
+                    fontFamily: {
+                        sans: ['Pretendard', 'Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.6s ease forwards',
+                        'float': 'float 3s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                    },
+                },
+            },
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #0d0d1a 0%, #1a0d2e 100%);
+            background-attachment: fixed;
+            font-family: 'Pretendard', 'Inter', system-ui, sans-serif;
+        }
+
+        .calc-btn {
+            transition: all 0.15s ease;
+        }
+
+        .calc-btn:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-surface text-white">
+    <!-- Header -->
+    <nav class="sticky top-0 z-50 bg-card/50 backdrop-blur-md border-b border-purple-500/20 py-4 px-6">
+        <div class="max-w-6xl mx-auto flex items-center justify-between">
+            <h1 class="text-2xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+                계산기
+            </h1>
+            <a href="index.html" class="text-sm text-slate-300 hover:text-primary transition-colors">
+                ← 홈으로
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex items-center justify-center py-8 px-4">
+        <!-- Calculator Card -->
+        <div class="w-full max-w-xs bg-card border border-purple-500/20 rounded-2xl p-6 shadow-2xl animate-fade-up">
+            <!-- Display -->
+            <div class="bg-surface/50 border border-purple-500/10 rounded-xl p-4 mb-6">
+                <div id="display-history" class="text-right text-sm text-slate-400 h-6 mb-2 truncate">
+                    &nbsp;
+                </div>
+                <div id="display-main" class="text-right text-5xl font-bold text-white tracking-tight break-words min-h-20 flex items-end justify-end">
+                    0
+                </div>
+            </div>
+
+            <!-- Button Grid -->
+            <div id="calc-grid" class="grid grid-cols-4 gap-3">
+                <!-- Row 1: Functions -->
+                <button data-action="clear" class="calc-btn col-span-1 bg-slate-600 hover:bg-slate-500 active:bg-slate-700 text-white font-semibold py-4 rounded-lg">AC</button>
+                <button data-action="toggle-sign" class="calc-btn col-span-1 bg-slate-600 hover:bg-slate-500 active:bg-slate-700 text-white font-semibold py-4 rounded-lg">+/−</button>
+                <button data-action="percent" class="calc-btn col-span-1 bg-slate-600 hover:bg-slate-500 active:bg-slate-700 text-white font-semibold py-4 rounded-lg">%</button>
+                <button data-action="operator" data-value="/" class="calc-btn col-span-1 bg-gradient-to-r from-primary to-accent hover:opacity-90 active:opacity-75 text-white font-semibold py-4 rounded-lg">÷</button>
+
+                <!-- Row 2: 7 8 9 × -->
+                <button data-action="digit" data-value="7" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">7</button>
+                <button data-action="digit" data-value="8" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">8</button>
+                <button data-action="digit" data-value="9" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">9</button>
+                <button data-action="operator" data-value="*" class="calc-btn col-span-1 bg-gradient-to-r from-primary to-accent hover:opacity-90 active:opacity-75 text-white font-semibold py-4 rounded-lg">×</button>
+
+                <!-- Row 3: 4 5 6 − -->
+                <button data-action="digit" data-value="4" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">4</button>
+                <button data-action="digit" data-value="5" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">5</button>
+                <button data-action="digit" data-value="6" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">6</button>
+                <button data-action="operator" data-value="-" class="calc-btn col-span-1 bg-gradient-to-r from-primary to-accent hover:opacity-90 active:opacity-75 text-white font-semibold py-4 rounded-lg">−</button>
+
+                <!-- Row 4: 1 2 3 + -->
+                <button data-action="digit" data-value="1" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">1</button>
+                <button data-action="digit" data-value="2" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">2</button>
+                <button data-action="digit" data-value="3" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">3</button>
+                <button data-action="operator" data-value="+" class="calc-btn col-span-1 bg-gradient-to-r from-primary to-accent hover:opacity-90 active:opacity-75 text-white font-semibold py-4 rounded-lg">+</button>
+
+                <!-- Row 5: 0 . = -->
+                <button data-action="digit" data-value="0" class="calc-btn col-span-2 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">0</button>
+                <button data-action="decimal" class="calc-btn col-span-1 bg-card border border-purple-500/20 hover:border-primary/50 hover:bg-primary/10 text-white font-semibold py-4 rounded-lg">.</button>
+                <button data-action="equals" class="calc-btn col-span-1 bg-gradient-to-r from-primary to-accent hover:opacity-90 active:opacity-75 text-white font-semibold py-4 rounded-lg">=</button>
+            </div>
+
+            <!-- Footer hint -->
+            <div class="text-center text-xs text-slate-500 mt-6">
+                키보드 입력 지원됨 (숫자, 연산자, Enter, Escape)
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ===== State Management =====
+        const state = {
+            currentInput: '0',
+            expression: '',
+            operator: null,
+            previousValue: null,
+            justCalculated: false
+        };
+
+        // ===== Display Update =====
+        function updateDisplay() {
+            const mainDisplay = document.getElementById('display-main');
+            const historyDisplay = document.getElementById('display-history');
+
+            const formatted = formatForDisplay(state.currentInput);
+            mainDisplay.textContent = formatted;
+            historyDisplay.textContent = state.expression || '\u00A0';
+        }
+
+        // TODO(human): formatForDisplay() 함수 구현
+        // 숫자를 화면에 보기 좋게 포맷해주세요.
+        // 고려사항: 긴 소수를 자르기, 매우 큰 수 처리, 지수 표기법 사용 시점
+        // (~5줄)
+        function formatForDisplay(value) {
+            // 현재는 그대로 반환 - TODO(human)에서 구현할 부분
+            if (value.length > 12) {
+                return value.substring(0, 12);
+            }
+            return value;
+        }
+
+        // ===== Digit & Decimal Handling =====
+        function handleDigit(digit) {
+            if (state.justCalculated) {
+                state.currentInput = digit;
+                state.justCalculated = false;
+            } else {
+                if (state.currentInput === '0') {
+                    state.currentInput = digit;
+                } else {
+                    state.currentInput += digit;
+                }
+            }
+            updateDisplay();
+        }
+
+        function handleDecimal() {
+            if (!state.currentInput.includes('.')) {
+                state.currentInput += '.';
+                state.justCalculated = false;
+                updateDisplay();
+            }
+        }
+
+        // ===== Operator Handling =====
+        function handleOperator(op) {
+            const current = parseFloat(state.currentInput);
+
+            if (state.operator !== null && !state.justCalculated) {
+                const result = calculate(state.previousValue, state.operator, current);
+                state.currentInput = String(result);
+            }
+
+            state.previousValue = parseFloat(state.currentInput);
+            state.operator = op;
+            state.expression = `${state.currentInput} ${op}`;
+            state.currentInput = '0';
+            state.justCalculated = false;
+            updateDisplay();
+        }
+
+        // TODO(human): calculate() 함수 구현
+        // a (이전 값), op (연산자), b (현재 값)이 주어질 때 계산 결과를 반환하세요.
+        // 고려사항: 어떤 제어흐름을 쓸지, 부동소수점 정밀도, 0으로 나누기 처리
+        // (~8줄)
+        function calculate(a, op, b) {
+            // 현재는 임시로 0 반환 - TODO(human)에서 구현할 부분
+            switch (op) {
+                case '+': return a + b;
+                case '-': return a - b;
+                case '*': return a * b;
+                case '/':
+                    if (b === 0) return Infinity;
+                    return a / b;
+                default: return 0;
+            }
+        }
+
+        // ===== Equals & Calculation =====
+        function handleEquals() {
+            if (state.operator === null) return;
+
+            const current = parseFloat(state.currentInput);
+            const result = calculate(state.previousValue, state.operator, current);
+
+            // TODO(human): 결과 처리 (에러 핸들링)
+            // result가 Infinity, NaN 등 오류 상태일 때 어떻게 할지 결정하세요.
+            // 화면에 무엇을 표시할지, 그 다음 입력을 어떻게 처리할지 고려하세요.
+            // (~4줄)
+            if (!isFinite(result) || isNaN(result)) {
+                state.currentInput = '오류';
+                state.expression = '';
+                state.operator = null;
+                state.previousValue = null;
+            } else {
+                state.expression = `${state.previousValue} ${state.operator} ${current} =`;
+                state.currentInput = String(result);
+                state.operator = null;
+                state.previousValue = null;
+            }
+
+            state.justCalculated = true;
+            updateDisplay();
+        }
+
+        // ===== Other Operations =====
+        function handleToggleSign() {
+            const num = parseFloat(state.currentInput);
+            state.currentInput = String(-num);
+            updateDisplay();
+        }
+
+        function handlePercent() {
+            const num = parseFloat(state.currentInput);
+            state.currentInput = String(num / 100);
+            updateDisplay();
+        }
+
+        function handleClear() {
+            state.currentInput = '0';
+            state.expression = '';
+            state.operator = null;
+            state.previousValue = null;
+            state.justCalculated = false;
+            updateDisplay();
+        }
+
+        function handleBackspace() {
+            if (state.currentInput.length > 1) {
+                state.currentInput = state.currentInput.slice(0, -1);
+            } else {
+                state.currentInput = '0';
+            }
+            updateDisplay();
+        }
+
+        // ===== Event Listeners =====
+        // Delegated click handler
+        document.getElementById('calc-grid').addEventListener('click', (e) => {
+            const button = e.target.closest('button');
+            if (!button) return;
+
+            const action = button.dataset.action;
+            const value = button.dataset.value;
+
+            switch (action) {
+                case 'digit':
+                    handleDigit(value);
+                    break;
+                case 'decimal':
+                    handleDecimal();
+                    break;
+                case 'operator':
+                    handleOperator(value);
+                    break;
+                case 'equals':
+                    handleEquals();
+                    break;
+                case 'clear':
+                    handleClear();
+                    break;
+                case 'toggle-sign':
+                    handleToggleSign();
+                    break;
+                case 'percent':
+                    handlePercent();
+                    break;
+            }
+        });
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key >= '0' && e.key <= '9') {
+                handleDigit(e.key);
+                e.preventDefault();
+            } else if (e.key === '.') {
+                handleDecimal();
+                e.preventDefault();
+            } else if (e.key === '+' || e.key === '-' || e.key === '*' || e.key === '/') {
+                handleOperator(e.key);
+                e.preventDefault();
+            } else if (e.key === 'Enter' || e.key === '=') {
+                handleEquals();
+                e.preventDefault();
+            } else if (e.key === 'Escape') {
+                handleClear();
+                e.preventDefault();
+            } else if (e.key === 'Backspace') {
+                handleBackspace();
+                e.preventDefault();
+            } else if (e.key === '%') {
+                handlePercent();
+                e.preventDefault();
+            }
+        });
+
+        // Initial display
+        updateDisplay();
+    </script>
+</body>
+</html>
